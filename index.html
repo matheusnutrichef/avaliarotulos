@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Avaliador de Rotulos | Ativa</title>
+  <style>
+    :root {
+      --bg: #fffaf9;
+      --panel: #fceeed;
+      --card: #fff;
+      --ink: #2a2222;
+      --muted: #76696a;
+      --accent: #d7191f;
+      --line: #efd9d8;
+      --ok: #2e7d32;
+      --warn: #a85f00;
+      --bad: #c4151a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 Poppins, system-ui, sans-serif;
+    }
+    main { max-width: 760px; margin: auto; padding: 20px 16px 48px; }
+    h1, h2, h3 {
+      font-family: Georgia, serif;
+      font-style: italic;
+      margin: 0;
+    }
+    h1 { color: var(--accent); font-size: 28px; }
+    h2 { font-size: 20px; margin-bottom: 8px; }
+    h3 { font-size: 17px; margin: 14px 0 6px; }
+    .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .logo {
+      width: 84px; height: 84px; border-radius: 18px;
+      background: #d7191f; color: white; display: grid;
+      place-items: center; font: italic 700 38px Georgia, serif;
+    }
+    .sub, .meta { color: var(--muted); font-size: 13px; }
+    .panel, .card, .score, .warnbox {
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel { background: var(--panel); }
+    .card { background: var(--card); border: 1px solid var(--line); }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 13px; }
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      font: inherit;
+    }
+    textarea { resize: vertical; }
+    .drop {
+      display: block; border: 2px dashed var(--accent); border-radius: 14px;
+      padding: 16px; text-align: center; cursor: pointer; background: var(--card);
+    }
+    .drop input { display: none; }
+    .drop img { max-width: 100%; max-height: 180px; border-radius: 8px; }
+    .checks { display: flex; align-items: flex-start; gap: 8px; font-weight: 400; }
+    .checks input { margin-top: 4px; accent-color: var(--accent); }
+    button, .btn {
+      border: 0; border-radius: 999px; padding: 11px 20px;
+      font: 700 15px Poppins, system-ui, sans-serif;
+      background: linear-gradient(135deg, #e5202a, #a30f12);
+      color: #fff; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    button.sec { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    button:disabled { opacity: .5; cursor: default; }
+    .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .score { background: var(--card); border: 1px solid var(--line); text-align: center; }
+    .big { font-size: 44px; font-weight: 700; line-height: 1; }
+    .ok { color: var(--ok); } .attention { color: var(--warn); } .bad { color: var(--bad); }
+    .tag {
+      display: inline-block; border: 1px solid var(--line); color: var(--muted);
+      border-radius: 999px; padding: 3px 10px; font-size: 12px; margin: 3px;
+    }
+    .tag.high { border-color: var(--bad); color: var(--bad); }
+    .tag.low { border-color: var(--ok); color: var(--ok); }
+    .warnbox { border: 2px solid var(--warn); background: var(--card); }
+    table {
+      width: 100%; border-collapse: collapse; background: var(--card);
+      border-radius: 12px; overflow: hidden;
+    }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    .scroll { overflow-x: auto; }
+    .history { display: grid; gap: 6px; }
+    .history-item {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--line); padding: 6px 0;
+    }
+    .history-item button { background: none; color: var(--muted); padding: 0 6px; }
+    small { color: var(--muted); }
+    @media (max-width: 560px) {
+      .two, .grid { grid-template-columns: 1fr; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header class="brand">
+    <div class="logo" aria-hidden="true">A</div>
+    <div>
+      <h1>Avaliador de Rotulos</h1>
+      <p class="sub">Confira um produto e veja como ele se encaixa no seu objetivo.</p>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2>Seu objetivo</h2>
+    <label for="goal">Objetivo</label>
+    <select id="goal">
+      <option>Emagrecimento</option>
+      <option>Hipertrofia</option>
+      <option>Definicao</option>
+      <option>Manutencao do peso</option>
+      <option>Performance esportiva</option>
+      <option>Saude geral</option>
+    </select>
+    <label class="checks">
+      <input type="checkbox" id="noScore">
+      <span>Modo sem nota: mostrar apenas as informacoes do rotulo.</span>
+    </label>
+  </section>
+
+  <section class="panel">
+    <h2>Rotulo do produto</h2>
+    <label class="drop" for="photo">
+      <span id="photoText"><strong>Foto do rotulo</strong><br>
+      <span class="sub">Tabela nutricional e ingredientes</span></span>
+      <input id="photo" type="file" accept="image/*" multiple>
+    </label>
+    <p class="meta">No modo local, as fotos sao usadas como referencia visual; transcreva os dados abaixo.</p>
+
+    <label for="name">Nome do produto</label>
+    <input id="name" type="text" placeholder="Ex.: Biscoito integral">
+
+    <div class="grid">
+      <div>
+        <label for="type">Tipo</label>
+        <select id="type">
+          <option value="solid">Solido (por 100 g)</option>
+          <option value="liquid">Liquido (por 100 ml)</option>
+        </select>
+      </div>
+      <div>
+        <label for="nova">Grupo NOVA</label>
+        <select id="nova">
+          <option value="">Nao identificado</option>
+          <option value="1">1 - in natura</option>
+          <option value="2">2 - ingrediente culinario</option>
+          <option value="3">3 - processado</option>
+          <option value="4">4 - ultraprocessado</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="text">Texto do rotulo ou ingredientes</label>
+    <textarea id="text" rows="4" placeholder="Cole aqui a tabela e a lista de ingredientes"></textarea>
+
+    <h3>Valores por 100 g ou 100 ml</h3>
+    <div class="grid">
+      <div><label for="kcal">Energia (kcal)</label><input id="kcal" type="number" min="0"></div>
+      <div><label for="protein">Proteinas (g)</label><input id="protein" type="number" min="0" step="0.1"></div>
+      <div><label for="carbs">Carboidratos (g)</label><input id="carbs" type="number" min="0" step="0.1"></div>
+      <div><label for="sugar">Acucar adicionado (g)</label><input id="sugar" type="number" min="0" step="0.1"></div>
+      <div><label for="fat">Gorduras totais (g)</label><input id="fat" type="number" min="0" step="0.1"></div>
+      <div><label for="sat">Gorduras saturadas (g)</label><input id="sat" type="number" min="0" step="0.1"></div>
+      <div><label for="fiber">Fibras (g)</label><input id="fiber" type="number" min="0" step="0.1"></div>
+      <div><label for="sodium">Sodio (mg)</label><input id="sodium" type="number" min="0"></div>
+    </div>
+
+    <div class="btns">
+      <button id="evaluate" type="button">Avaliar produto</button>
+      <button id="clear" class="sec" type="button">Limpar</button>
+    </div>
+  </section>
+
+  <div id="result"></div>
+
+  <section class="panel">
+    <h2>Ultimos produtos</h2>
+    <div id="history" class="meta">Nenhum produto avaliado ainda.</div>
+  </section>
+
+  <small>
+    Ferramenta informativa. Confira os valores com a embalagem e valide a
+    avaliacao com o nutricionista. Os dados ficam somente neste aparelho.
+  </small>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const HISTORY = "ativa-rotulos-history";
+  const PREF = "ativa-rotulos-pref";
+
+  function number(id) {
+    const value = $(id).value.trim();
+    return value === "" ? null : Number(value);
+  }
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function savePreferences() {
+    localStorage.setItem(PREF, JSON.stringify({
+      goal: $("goal").selectedIndex,
+      noScore: $("noScore").checked
+    }));
+  }
+
+  function loadPreferences() {
+    try {
+      const pref = JSON.parse(localStorage.getItem(PREF) || "{}");
+      if (Number.isInteger(pref.goal) && pref.goal >= 0) $("goal").selectedIndex = pref.goal;
+      $("noScore").checked = !!pref.noScore;
+    } catch (_) {}
+  }
+
+  function getHistory() {
+    try { return JSON.parse(localStorage.getItem(HISTORY) || "[]"); }
+    catch (_) { return []; }
+  }
+
+  function renderHistory() {
+    const items = getHistory();
+    $("history").innerHTML = items.length
+      ? `<div class="history">${[...items].reverse().map(item => `
+          <div class="history-item">
+            <span><strong>${esc(item.name)}</strong><br>
+            <small>${esc(item.date)}${item.score === null ? "" : ` · nota ${item.score}/100`}</small></span>
+            <button type="button" data-id="${esc(item.id)}" aria-label="Excluir">x</button>
+          </div>`).join("")}</div>`
+      : "Nenhum produto avaliado ainda.";
+  }
+
+  function scoreProduct(data) {
+    let score = 100;
+    const liquid = data.type === "liquid";
+    const limits = liquid
+      ? { sugar: 7.5, sat: 3, sodium: 300 }
+      : { sugar: 15, sat: 6, sodium: 600 };
+
+    const nova = Number(data.nova);
+    if (nova === 4) score -= 35;
+    else if (nova === 3) score -= 12;
+
+    if (data.sugar !== null) score -= Math.min(20, data.sugar / limits.sugar * 20);
+    if (data.sat !== null) score -= Math.min(15, data.sat / limits.sat * 15);
+    if (data.sodium !== null) score -= Math.min(15, data.sodium / limits.sodium * 15);
+    if (data.fiber !== null) score += Math.min(5, data.fiber / 6 * 5);
+    if (data.protein !== null) score += Math.min(5, data.protein / 10 * 5);
+
+    if (["Emagrecimento", "Definicao"].includes(data.goal) && data.kcal !== null) {
+      const high = liquid ? 60 : 400;
+      const medium = liquid ? 30 : 250;
+      if (data.kcal >= high) score -= 6;
+      else if (data.kcal >= medium) score -= 3;
+    }
+
+    if (["Hipertrofia", "Definicao"].includes(data.goal) && data.protein !== null) {
+      score += data.protein >= (liquid ? 5 : 15) ? 8 : data.protein >= (liquid ? 3 : 8) ? 4 : 0;
+    }
+
+    return {
+      score: Math.round(Math.max(0, Math.min(100, score))),
+      limits
+    };
+  }
+
+  function level(value, limit) {
+    if (value === null) return "";
+    if (value >= limit) return `<span class="tag high">alto</span>`;
+    if (value >= limit / 2) return `<span class="tag">medio</span>`;
+    return `<span class="tag low">baixo</span>`;
+  }
+
+  function evaluate() {
+    const data = {
+      name: $("name").value.trim() || "Produto",
+      goal: $("goal").value,
+      type: $("type").value,
+      nova: $("nova").value,
+      kcal: number("kcal"),
+      protein: number("protein"),
+      carbs: number("carbs"),
+      sugar: number("sugar"),
+      fat: number("fat"),
+      sat: number("sat"),
+      fiber: number("fiber"),
+      sodium: number("sodium"),
+      text: $("text").value.trim()
+    };
+
+    if (data.kcal === null && data.carbs === null && data.protein === null && data.fat === null) {
+      $("result").innerHTML = `<div class="warnbox"><strong>Dados insuficientes.</strong><br>
+        Preencha pelo menos um valor nutricional antes de avaliar.</div>`;
+      return;
+    }
+
+    const result = scoreProduct(data);
+    const unit = data.type === "liquid" ? "ml" : "g";
+    const scoreClass = result.score >= 70 ? "ok" : result.score >= 40 ? "attention" : "bad";
+    const label = result.score >= 70 ? "Boa escolha" : result.score >= 40 ? "Atencao" : "Consumir com moderacao";
+
+    let html = $("noScore").checked
+      ? `<section class="score"><div class="meta">${esc(data.name)}</div><strong>Informacoes do rotulo</strong></section>`
+      : `<section class="score"><div class="meta">${esc(data.name)}</div>
+         <div class="big ${scoreClass}">${result.score}</div>
+         <strong class="${scoreClass}">${label}</strong></section>`;
+
+    html += `<div class="scroll"><table>
+      <tr><th>Informacao</th><th>Por 100 ${unit}</th></tr>
+      <tr><td>Energia</td><td>${data.kcal ?? "—"} kcal</td></tr>
+      <tr><td>Proteinas</td><td>${data.protein ?? "—"} g</td></tr>
+      <tr><td>Carboidratos</td><td>${data.carbs ?? "—"} g</td></tr>
+      <tr><td>Acucar adicionado</td><td>${data.sugar ?? "—"} g ${level(data.sugar, result.limits.sugar)}</td></tr>
+      <tr><td>Gorduras totais</td><td>${data.fat ?? "—"} g</td></tr>
+      <tr><td>Gorduras saturadas</td><td>${data.sat ?? "—"} g ${level(data.sat, result.limits.sat)}</td></tr>
+      <tr><td>Fibras</td><td>${data.fiber ?? "—"} g</td></tr>
+      <tr><td>Sodio</td><td>${data.sodium ?? "—"} mg ${level(data.sodium, result.limits.sodium)}</td></tr>
+      <tr><td>Grupo NOVA</td><td>${data.nova ? esc(data.nova) : "Nao identificado"}</td></tr>
+    </table></div>`;
+
+    if (data.text) {
+      html += `<div class="card"><h3>Ingredientes informados</h3>
+        <div class="meta">${esc(data.text)}</div></div>`;
+    }
+
+    html += `<div class="card">Nenhum alimento e proibido. Esta avaliacao e informativa
+      e nao substitui a orientacao do seu nutricionista.</div>`;
+
+    $("result").innerHTML = html;
+    $("result").scrollIntoView({ behavior: "smooth" });
+
+    const history = getHistory();
+    history.push({
+      id: String(Date.now()),
+      name: data.name,
+      date: new Date().toLocaleDateString("pt-BR"),
+      score: $("noScore").checked ? null : result.score
+    });
+    localStorage.setItem(HISTORY, JSON.stringify(history.slice(-20)));
+    renderHistory();
+  }
+
+  $("photo").addEventListener("change", event => {
+    const files = [...event.target.files].slice(0, 2);
+    if (!files.length) return;
+    const previews = document.createElement("div");
+    Promise.all(files.map(file => new Promise(resolve => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(file);
+    }))).then(images => {
+      previews.innerHTML = images.map(src => `<img src="${src}" alt="Previa do rotulo">`).join("");
+      $("photoText").replaceChildren(previews);
+    });
+  });
+
+  $("evaluate").addEventListener("click", evaluate);
+  $("goal").addEventListener("change", savePreferences);
+  $("noScore").addEventListener("change", savePreferences);
+  $("clear").addEventListener("click", () => {
+    ["name", "text", "kcal", "protein", "carbs", "sugar", "fat", "sat", "fiber", "sodium"].forEach(id => $(id).value = "");
+    $("nova").value = "";
+    $("result").innerHTML = "";
+  });
+  $("history").addEventListener("click", event => {
+    const id = event.target.dataset && event.target.dataset.id;
+    if (!id) return;
+    localStorage.setItem(HISTORY, JSON.stringify(getHistory().filter(item => item.id !== id)));
+    renderHistory();
+  });
+
+  loadPreferences();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
